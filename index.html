@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>𝙼𝚈 𝙹𝙾𝙱 - Global Student Career Portal</title>
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --accent-color: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.35);
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.06);
+            --form-input-bg: #1e293b;
+            --waterfall-color: rgba(56, 189, 248, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            cursor: none; /* Employs custom interactive mouse vector scripting */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* --- BACKGROUND LAYER ARCHITECTURE --- */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 30%, #111827 0%, #05070c 100%);
+        }
+
+        /* --- HERO HEADER FLOATING PAPER ZONE --- */
+        .hero-animation-zone {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 520px; /* Expanded layout to isolate structural streams cleanly */
+            z-index: -1;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+            background: linear-gradient(180deg, rgba(14, 165, 233, 0.05) 0%, transparent 100%);
+        }
+
+        #paperCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* --- CUSTOM TELEMETRY MAGNETIC POINTER --- */
+        #customCursor {
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10000;
+            transition: width 0.1s, height 0.1s, background-color 0.1s;
+        }
+
+        #customCursorFollower {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--accent-color);
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 0 15px var(--accent-glow);
+            transition: transform 0.05s cubic-bezier(0.25, 1, 0.5, 1), width 0.2s, height 0.2s, border-color 0.2s;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- MAIN CONTAINERS & STRUCTURAL GLASS PANELS --- */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-container { grid-template-columns: 1fr; }
+        }
+
+        .title-container {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 60px 0 30px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .space-bubble {
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 16px 55px;
+            border-radius: 100px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 
+                        0 0 40px rgba(56, 189, 248, 0.12) inset;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: inline-block;
+            animation: floatBubble 6s ease-in-out infinite;
+        }
+
+        .animated-title {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: 6px;
+            color: var(--text-color);
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+            background: linear-gradient(to right, #ffffff, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .create-resume-btn {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 16px 36px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border-radius: 50px;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .create-resume-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.5);
+            border-color: var(--accent-color);
+        }
+
+        @keyframes floatBubble {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* --- GLOBAL MARQUEE CORPORATE LOGO ORBIT LOOP --- */
+        .brand-orbit-marquee {
+            grid-column: 1 / -1;
+            width: 100vw;
+            position: relative;
+            left: 50%;
+            right: 50%;
+            margin-left: -50vw;
+            margin-right: -50vw;
+            overflow: hidden;
+            padding: 20px 0;
+            margin-bottom: 45px;
+            pointer-events: auto;
+            mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+        }
+
+        .brand-orbit-track {
+            display: flex;
+            width: max-content;
+            gap: 50px;
+            animation: infiniteOrbit 28s linear infinite;
+        }
+
+        /* Hover break deceleration vectors */
+        .brand-orbit-marquee:hover .brand-orbit-track {
+            animation-play-state: paused;
+        }
+
+        .orbit-badge {
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px 28px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .orbit-badge:hover {
+            transform: translateY(-6px) scale(1.05);
+            border-color: var(--accent-color);
+            background: rgba(23, 37, 67, 0.7);
+            box-shadow: 0 15px 30px rgba(56, 189, 248, 0.2), 0 0 15px rgba(56, 189, 248, 0.1) inset;
+        }
+
+        .orbit-badge-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .orbit-badge-text {
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #f1f5f9;
+        }
+
+        @keyframes infiniteOrbit {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- DASHBOARD COMPONENTS --- */
+        .search-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 2px; 
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 18px;
+            background: #0f1524;
+            border: none;
+            border-radius: 12px;
+            color: var(--text-color);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .results-heading {
+            margin: 25px 0 15px 10px;
+            color: #e2e8f0;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .companies-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 650px) {
+            .companies-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .company-item {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            padding: 24px;
+            border-radius: 18px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .company-item:hover {
+            background: rgba(23, 37, 67, 0.6);
+            border-color: var(--accent-color);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(56, 189, 248, 0.12), 0 0 15px rgba(56, 189, 248, 0.05) inset;
+        }
+
+        .company-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .badge-cgpa {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            background: rgba(56, 189, 248, 0.1);
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(56, 189, 248, 0.15);
+        }
+
+        .badge-apply {
+            font-size: 0.85rem;
+            color: #0f172a;
+            background: var(--accent-color);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-weight: 700;
+            align-self: flex-end;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+            transition: transform 0.2s;
+        }
+        
+        .company-item:hover .badge-apply {
+            transform: scale(1.05);
+        }
+
+        /* --- SIDEBAR PANEL --- */
+        .sidebar {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 30px;
+            height: fit-content;
+            position: sticky;
+            top: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            border: 1px solid var(--border-color);
+        }
+
+        .sidebar h3 { color: #f1f5f9; font-size: 1.3rem; margin-bottom: 20px; font-weight: 600; }
+        .sidebar-img {
+            width: 100%; height: 200px; object-fit: cover; border-radius: 16px;
+            margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* --- GLOBAL DATA PORTFOLIO --- */
+        .top-companies-showcase {
+            grid-column: 1 / -1;
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .showcase-title {
+            font-size: 1.8rem;
+            color: var(--text-color);
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .showcase-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .showcase-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(56, 189, 248, 0.1);
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .card-banner { width: 100%; height: 170px; object-fit: cover; }
+        .card-content { padding: 24px; }
+        .card-content h4 { font-size: 1.25rem; color: #f8fafc; margin-bottom: 6px; font-weight: 600; }
+        
+        .card-badge {
+            display: inline-block; font-size: 0.7rem; font-weight: 700; color: #60a5fa;
+            background: rgba(96, 165, 250, 0.1); padding: 4px 10px; border-radius: 20px; margin-bottom: 14px;
+            border: 1px solid rgba(96, 165, 250, 0.15);
+        }
+
+        .card-content p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+
+        /* --- DETAIL MODALS & EXTERNAL SUBPAGES --- */
+        .details-page, .form-page, .resume-resource-page, .resume-output-page {
+            max-width: 950px;
+            margin: 60px auto;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(24px);
+            padding: 45px;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-page, .resume-resource-page { max-width: 780px; }
+        
+        .back-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            padding: 10px 20px;
+            border-radius: 30px;
+            transition: all 0.2s ease;
+        }
+        
+        .back-nav-btn:hover {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent-color);
+            border-color: rgba(56, 189, 248, 0.3);
+            transform: translateX(-4px);
+        }
+
+        .details-header { display: flex; align-items: center; gap: 25px; margin-bottom: 35px; }
+        .details-logo { width: 95px; height: 95px; border-radius: 20px; object-fit: cover; border: 1px solid rgba(255,255,255,0.08); }
+        .details-body { line-height: 1.8; color: #cbd5e1; margin-bottom: 40px; }
+        .details-body h3 { color: #f1f5f9; font-size: 1.25rem; margin: 30px 0 12px 0; border-left: 3px solid var(--accent-color); padding-left: 12px; }
+
+        .metric-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .metric-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            padding: 18px;
+            border-radius: 14px;
+        }
+
+        .metric-card span { display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .metric-card strong { display: block; font-size: 1.15rem; color: var(--accent-color); margin-top: 6px; font-weight: 600; }
+
+        .btn-stack { display: flex; gap: 20px; margin-top: 30px; flex-wrap: wrap; }
+
+        .btn {
+            flex: 1; display: block; padding: 16px;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: white; border: none; border-radius: 12px; font-size: 1.05rem;
+            font-weight: 700; text-align: center; text-decoration: none;
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.25); transition: all 0.2s;
+        }
+
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(56, 189, 248, 0.35); }
+        .btn-alt { background: linear-gradient(135deg, #1e293b, #0f172a); box-shadow: none; border: 1px solid rgba(255,255,255,0.08); }
+        .btn-purple { background: linear-gradient(135deg, #7c3aed, #6d28d9); box-shadow: 0 4px 15px rgba(124, 58, 237, 0.2); }
+
+        .app-field { margin-bottom: 24px; }
+        .app-field label { display: block; margin-bottom: 10px; color: #e2e8f0; font-weight: 600; font-size: 0.95rem; }
+        .app-field input, .app-field select, .app-field textarea {
+            width: 100%; padding: 16px; background: var(--form-input-bg);
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; color: var(--text-color); outline: none;
+            transition: border-color 0.2s;
+        }
+        .app-field input:focus, .app-field select:focus, .app-field textarea:focus { border-color: var(--accent-color); }
+        .app-field textarea { resize: vertical; min-height: 90px; }
+
+        /* --- PRINTABLE WHITE RESUME DRAW CANVAS --- */
+        .resume-paper-canvas {
+            background: #ffffff;
+            color: #1e293b;
+            padding: 45px;
+            border-radius: 6px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            margin: 30px 0;
+            font-family: 'Georgia', serif;
+        }
+        .resume-header-center { text-align: center; border-bottom: 2px solid #334155; padding-bottom: 18px; margin-bottom: 25px; }
+        .resume-header-center h2 { font-size: 2.2rem; color: #0f172a; text-transform: uppercase; letter-spacing: 1px; }
+        .resume-header-center p { font-size: 0.9rem; color: #475569; margin-top: 6px; font-family: sans-serif; }
+        .resume-segment { margin-bottom: 22px; }
+        .resume-segment h3 { font-size: 1.15rem; text-transform: uppercase; color: #1e293b; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; margin-bottom: 12px; font-family: sans-serif; }
+        .resume-segment p { font-size: 0.95rem; line-height: 1.6; white-space: pre-line; color: #334155; }
+
+        .resource-box { background: rgba(255,255,255,0.01); border-left: 4px solid #6d28d9; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-top: 1px solid rgba(255,255,255,0.04); }
+        .resource-url { color: var(--accent-color); text-decoration: none; font-size: 0.9rem; background: rgba(56, 189, 248, 0.06); padding: 6px 14px; border-radius: 6px; display: inline-block; }
+
+        /* --- SUCCESS DIALOG --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 7, 12, 0.8); backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center; z-index: 1000;
+        }
+
+        .modal-box {
+            background: #1e293b; padding: 45px; border-radius: 24px;
+            text-align: center; max-width: 460px; width: 90%; box-shadow: 0 35px 70px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .modal-box h3 { color: #34d399; font-size: 1.7rem; margin-bottom: 15px; }
+        .modal-box p { color: var(--text-muted); margin-bottom: 30px; line-height: 1.6; }
+        .modal-box .btn { width: auto; padding: 12px 45px; display: inline-block; }
+    </style>
+</head>
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+
+    <div id="customCursor"></div>
+    <div id="customCursorFollower"></div>
+
+    <div id="frontPage">
+        
+        <div class="hero-animation-zone">
+            <canvas id="paperCanvas"></canvas>
+        </div>
+
+        <div class="main-container">
+            <div class="title-container">
+                <div class="space-bubble">
+                    <h1 class="animated-title">𝙼𝚈 𝙹𝙾𝙱</h1>
+                </div>
+                <button class="create-resume-btn" onclick="navigateToResumeResources()">
+                    <span>📄</span> Create Resume
+                </button>
+            </div>
+
+            <div class="brand-orbit-marquee">
+                <div class="brand-orbit-track" id="brandOrbitTrack"></div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="search-section">
+                    <div class="input-group">
+                        <input type="number" id="cgpaInput" min="0" max="10" step="0.1" placeholder="Enter Your Exact CGPA (e.g., 7.5, 8.2, 9.5)" oninput="filterCompanies()">
+                    </div>
+
+                    <div class="input-group">
+                        <select id="domainInput" onchange="filterCompanies()">
+                            <option value="">Select Specialization / Domain</option>
+                            <option value="B.Tech CSE">B.Tech - Computer Science & Engineering</option>
+                            <option value="ECE">B.Tech - Electronics & Communication</option>
+                            <option value="EEE">B.Tech - Electrical & Electronics</option>
+                            <option value="Civil">B.Tech - Civil Engineering</option>
+                            <option value="Arts">BA / MA / Fine Arts & Design</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="resultsWrapper">
+                    <h2 class="results-heading" id="tierHeading">Provide criteria metrics above to crawl placement indices...</h2>
+                    <div id="companiesList" class="companies-grid"></div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <h3>Featured Placement Node</h3>
+                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=400&q=80" alt="Recruitment" class="sidebar-img" id="sidebarImg">
+                <h4 id="sidebarName">Enterprise Matrix</h4>
+                <p id="sidebarDesc" style="color: var(--text-muted); font-size: 0.95rem; margin-top: 12px; line-height: 1.6;">
+                    Select or match parameters to project recruitment insights here.
+                </p>
+            </div>
+
+            <div class="top-companies-showcase">
+                <h3 class="showcase-title">🌐 Global Corporate Showcase Portfolio</h3>
+                <div class="showcase-grid" id="featuredShowcaseGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="detailsPage" class="details-page hidden">
+        <button class="back-nav-btn" onclick="navigateToDashboard()">&larr; Back to Portal</button>
+
+        <div class="details-header">
+            <img id="detailsLogo" src="" alt="Logo" class="details-logo">
+            <div>
+                <h1 id="detailsTitle">Company Profile</h1>
+                <p id="detailsDomain" style="color: var(--accent-color); font-weight: 600; font-size: 1.05rem;"></p>
+            </div>
+        </div>
+        
+        <div class="details-body">
+            <h3>Enterprise Placement Architecture</h3>
+            <div class="metric-info-grid">
+                <div class="metric-card"><span>Projected CTC Range</span><strong id="metaCTC">-</strong></div>
+                <div class="metric-card"><span>Primary HQ Nodes</span><strong id="metaHQ">-</strong></div>
+                <div class="metric-card"><span>Operational Mode</span><strong id="metaMode">-</strong></div>
+                <div class="metric-card"><span>Min Benchmark</span><strong id="metaCutoff">-</strong></div>
+            </div>
+
+            <h3>Extended Profile & Core Objectives</h3>
+            <p id="detailsLongDesc" style="margin-bottom: 20px;"></p>
+            
+            <h3>Candidate Evaluation Guidelines</h3>
+            <p id="detailsSpecs"></p>
+        </div>
+        
+        <div class="btn-stack">
+            <a id="detailsWebLink" href="#" target="_blank" class="btn btn-alt">Visit Official Website 🌐</a>
+            <button class="btn" onclick="navigateToForm()">Apply For Position</button>
+        </div>
+    </div>
+
+    <div id="formPage" class="form-page hidden">
+        <button class="back-nav-btn" onclick="navigateFromFormBackToDetails()">&larr; Back to Details</button>
+        <h2>Student Placement Registration Form</h2>
+        <form id="jobApplicationForm" onsubmit="handleFormSubmit(event)">
+            <div class="app-field"><label>Full Name</label><input type="text" required placeholder="Jane Doe"></div>
+            <div class="app-field"><label>Age</label><input type="number" required min="18" max="30" placeholder="22"></div>
+            <div class="app-field">
+                <label>Gender</label>
+                <select required>
+                    <option value="">Select Gender</option>
+                    <option>Female</option>
+                    <option>Male</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div class="app-field"><label>Current Academic CGPA</label><input type="number" id="formCgpa" step="0.1" readonly style="background-color: rgba(255,255,255,0.04); color: var(--text-muted);"></div>
+            <div class="app-field"><label>Target Stream Domain</label><input type="text" id="formDomain" readonly style="background-color: rgba(255,255,255,0.04); color: var(--text-muted);"></div>
+            <div class="app-field"><label>University / Institutional Body</label><input type="text" required placeholder="National Institute of Technology"></div>
+            <div class="app-field"><label>Upload Dossier Profile Portfolio (PDF)</label><input type="file" required accept=".pdf" style="padding: 10px;"></div>
+            <button type="submit" class="btn" style="margin-top: 10px;">Submit Verification File</button>
+        </form>
+    </div>
+
+    <div id="resumeResourcePage" class="resume-resource-page hidden">
+        <button class="back-nav-btn" onclick="navigateToDashboard()">&larr; Back to Portal</button>
+        <h2 style="color:var(--accent-color); margin-bottom: 10px;">Resume Engineering Workspace</h2>
+        <p style="color:var(--text-muted); margin-bottom: 25px;">Populate profile metrics to map out an automated structural candidate document.</p>
+
+        <div class="resource-box">
+            <h4>💡 ATS System Compliance Synthesizers</h4>
+            <div class="resource-links" style="margin-top:12px; display:flex; gap:12px;">
+                <a href="https://www.overleaf.com/gallery/tagged/cv" target="_blank" class="resource-url">Overleaf LaTeX Systems</a>
+                <a href="https://rxresu.me" target="_blank" class="resource-url">Reactive Resume UI</a>
+            </div>
+        </div>
+
+        <form id="resumeDataInputForm" onsubmit="handleResumeCompilation(event)">
+            <div class="app-field"><label>Full Name</label><input type="text" id="resName" required placeholder="Jane Doe"></div>
+            <div class="app-field"><label>Target Corporate Role Title</label><input type="text" id="resTitle" required placeholder="Systems Engineer"></div>
+            <div class="app-field"><label>Contact Email Address</label><input type="email" id="resEmail" required placeholder="jane.doe@email.com"></div>
+            <div class="app-field"><label>Direct Telephone / Network Paths</label><input type="text" id="resPhone" required placeholder="+1 (555) 019-2834"></div>
+            <div class="app-field"><label>Academic Profiles & Performance</label><textarea id="resEdu" required placeholder="B.Tech in CSE - NIT | CGPA: 9.1"></textarea></div>
+            <div class="app-field"><label>Core Technical Specialization Arrays</label><input type="text" id="resSkills" required placeholder="Python, JavaScript, Go Lang, System Testing"></input></div>
+            <div class="app-field"><label>Professional Accomplishments & Project History</label><textarea id="resExp" required placeholder="• Built asynchronous microservice layer routing matrices."></textarea></div>
+            <div class="app-field"><label>Personal Pursuits & Extracurricular Hobbies</label><textarea id="resHobbies" required placeholder="• Solving complex mathematical logical runtime problems."></textarea></div>
+            <div class="app-field"><label>Languages Mastery</label><input type="text" id="resLanguages" required placeholder="English (Native), German (Conversational)"></input></div>
+            <button type="submit" class="btn" style="margin-top: 15px;">Compile Typographic Map</button>
+        </form>
+    </div>
+
+    <div id="resumeOutputPage" class="resume-output-page hidden">
+        <button class="back-nav-btn" onclick="navigateFromOutputBackToResources()">&larr; Back to Workspace</button>
+        <h2>Your Generated Typographic Portfolio Blueprint</h2>
+        
+        <div class="resume-paper-canvas" id="printableResumeCanvas">
+            <div class="resume-header-center">
+                <h2 id="viewResName">JANE DOE</h2>
+                <p id="viewResTitle">SYSTEMS ENGINEER</p>
+                <p id="viewResContact"></p>
+            </div>
+            <div class="resume-segment"><h3>Academic Records</h3><p id="viewResEdu"></p></div>
+            <div class="resume-segment"><h3>Technical Competence</h3><p id="viewResSkills" style="font-weight:700;"></p></div>
+            <div class="resume-segment"><h3>Milestones Summary Matrix</h3><p id="viewResExp"></p></div>
+            <div class="resume-segment"><h3>Interests & Non-Work Activities</h3><p id="viewResHobbies"></p></div>
+            <div class="resume-segment"><h3>Languages Log</h3><p id="viewResLanguages" style="font-style:italic;"></p></div>
+        </div>
+
+        <div class="btn-stack">
+            <button class="btn" onclick="window.print()">🖨️ Local Output / Print to PDF</button>
+            <button class="btn btn-alt" onclick="dispatchEmailBackup()">📧 Dispatch Data To Mailbox</button>
+        </div>
+    </div>
+
+    <div id="successModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3>Verification Files Transmitted Successfully</h3>
+            <p>Your tracking parameters have been locked into the recruitment directory. Response streams will trigger matching testing allocations.</p>
+            <button class="btn" onclick="resetToFrontPage()">Acknowledge</button>
+        </div>
+    </div>
+
+    <script>
+        // MASTER STRUCTURAL RECRUITMENT BENCHMARK DIRECTORY OBJECT SET
+        const globalCorporateDatabase = [
+            { name: "Google Inc.", url: "https://about.google", domain: "B.Tech CSE", minCgpa: 9.5, ctc: "$195,000/Yr", hq: "Mountain View, USA", mode: "Hybrid Model", specs: "Requires foundational knowledge of complex structural sorting algorithms, Big-O metrics, and scalable web orchestration pipelines.", desc: "Google remains a premier global destination for technical innovators. Engineers collaborate on machine learning neural nodes, web infrastructure, and data indexing models designed to optimize user search performance worldwide.", img: "https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?w=400" },
+            { name: "Microsoft R&D", url: "https://www.microsoft.com", domain: "B.Tech CSE", minCgpa: 9.0, ctc: "$165,000/Yr", hq: "Redmond, USA", mode: "Flexible Hybrid", specs: "Familiarity with systems programming (C++, Rust), Azure hosting engines, and continuous integration models.", desc: "Microsoft R&D builds advanced enterprise virtualization models, edge browser subsystems, and next-generation productivity layers. Teams leverage planetary-scale databases to refine multi-tenant systems configurations.", img: "https://images.unsplash.com/photo-1625014618427-fbc980b974f5?w=400" },
+            { name: "Apple Systems", url: "https://www.apple.com", domain: "B.Tech CSE", minCgpa: 8.8, ctc: "$175,000/Yr", hq: "Cupertino, USA", mode: "On-Site Core", specs: "Experience operating within low-level custom Unix Kernels, compilation pipelines, and memory optimization loops.", desc: "Apple designs integrated electronics and high-performance operating software. Candidates focus on secure framework kernels, device drivers, and device communication layers optimized for efficient processing hardware.", img: "https://images.unsplash.com/photo-1563206767-5b18f218e8de?w=400" },
+            { name: "Amazon Dev", url: "https://www.amazon.jobs", domain: "B.Tech CSE", minCgpa: 8.5, ctc: "$150,000/Yr", hq: "Seattle, USA", mode: "Hybrid Model", specs: "Command over microservice handling, REST endpoints routing layout, and non-relational storage clusters.", desc: "Amazon Web Services and retail platforms run on distributed high-concurrency microservices. Engineers manage data routing pipelines, automated inventory matching layers, and cloud infrastructure.", img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400" },
+            { name: "Netflix Engineering", url: "https://jobs.netflix.com", domain: "B.Tech CSE", minCgpa: 8.3, ctc: "$210,000/Yr", hq: "Los Gatos, USA", mode: "Full Remote Hub", specs: "Deep insight regarding high-bandwidth transport protocols, CDNs, and dynamic compression encoders.", desc: "Netflix relies on low-latency asset transmission architecture across varying network conditions. Technical teams develop automated transcoding loops, edge replication setups, and content rendering workflows.", img: "https://images.unsplash.com/photo-1574375927938-d5a98e8edd86?w=400" },
+            { name: "Adobe Systems", url: "https://www.adobe.com", domain: "B.Tech CSE", minCgpa: 8.0, ctc: "$135,000/Yr", hq: "San Jose, USA", mode: "Hybrid Model", specs: "Requires graphic canvas rendering concepts, matrix transformations, and multi-thread processing setups.", desc: "Adobe produces industry-standard creative applications and digital documentation layout engines. Work involves complex cross-platform graphic renderers, font optimization libraries, and vector processing layers.", img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400" },
+            { name: "Salesforce Core", url: "https://www.salesforce.com", domain: "B.Tech CSE", minCgpa: 7.8, ctc: "$125,000/Yr", hq: "San Francisco, USA", mode: "Flexible Hybrid", specs: "Understanding of secure cloud authentication protocols and asynchronous database indexing strategies.", desc: "Salesforce manages massive enterprise CRM datasets across shared cloud architecture. Engineers build flexible API points, analytical data aggregators, and real-time visualization frameworks.", img: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400" },
+            { name: "Uber Technologies", url: "https://www.uber.com", domain: "B.Tech CSE", minCgpa: 7.5, ctc: "$140,000/Yr", hq: "San Francisco, USA", mode: "Hybrid Model", specs: "Expertise handling geospatial geometry databases, vehicle tracking intervals, and real-time dispatch systems.", desc: "Uber operates real-time matching and routing layers globally. Engineering focus covers high-throughput geospatial mapping systems, driver allocation algorithms, and low-latency update polling loops.", img: "https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?w=400" },
+            { name: "Oracle Cloud Ops", url: "https://www.oracle.com", domain: "B.Tech CSE", minCgpa: 7.2, ctc: "$115,000/Yr", hq: "Austin, USA", mode: "Flexible Hub", specs: "Proficiency in SQL tuning indices, virtual server structures, and backup clustering patterns.", desc: "Oracle provides enterprise relational databases and cloud infrastructure layer hosting. Operations center on hypervisor layer partitioning, data backup workflows, and structural scaling configurations.", img: "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?w=400" },
+            { name: "Cisco DevNet", url: "https://www.cisco.com", domain: "B.Tech CSE", minCgpa: 7.0, ctc: "$110,000/Yr", hq: "San Jose, USA", mode: "On-Site Focus", specs: "Knowledge regarding ISO network layers model, packet filtering matrices, and software routers config.", desc: "Cisco provides physical and virtual networking solutions for global enterprises. Technical positions focus on custom hardware firmware integrations, routing telemetry trackers, and core packet-switching logic.", img: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=400" },
+            { name: "Vercel Operations", url: "https://vercel.com", domain: "B.Tech CSE", minCgpa: 6.8, ctc: "$130,000/Yr", hq: "New York, USA", mode: "Full Remote", specs: "Understanding of deployment hooks, asset distribution methods, and caching mechanisms.", desc: "Vercel powers frontend web deployment workflows and serverless microservice execution edges. Engineers manage build pipelines, global caching invalidation, and request optimization routing layers.", img: "https://images.unsplash.com/photo-1618401471353-b98aedd07871?w=400" },
+            { name: "Supabase Core", url: "https://supabase.com", domain: "B.Tech CSE", minCgpa: 6.5, ctc: "$105,000/Yr", hq: "Singapore Node", mode: "Full Remote", specs: "Familiarity with data validation triggers, replication mechanics, and open-source systems architecture.", desc: "Supabase delivers modern open-source backend building block components. Roles involve configuring real-time subscription managers, object stores, and database layer extensions.", img: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400" },
+            { name: "Cognizant Digital", url: "https://www.cognizant.com", domain: "B.Tech CSE", minCgpa: 6.2, ctc: "₹750,000 / Yr", hq: "Teaneck, USA / India", mode: "Hybrid Model", specs: "Familiarity with web environments (HTML/CSS/JS), source control models, and software verification testing.", desc: "Cognizant delivers modern application restructuring services globally. Engineers work on application migrations, testing frameworks, and web components update management.", img: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400" },
+            { name: "Infosys Systems", url: "https://www.infosys.com", domain: "B.Tech CSE", minCgpa: 6.0, ctc: "₹500,000 / Yr", hq: "Bengaluru, India", mode: "On-Site Office", specs: "Basic object-oriented paradigm understanding, tracking frameworks, and data schema workflows.", desc: "Infosys provides digital operational maintenance for enterprise corporate backends. Candidates handle system validations, feature adjustments, and foundational data management.", img: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400" },
+
+            // === ECE ===
+            { name: "NVIDIA Microchip", url: "https://www.nvidia.com", domain: "ECE", minCgpa: 9.3, ctc: "$180,000/Yr", hq: "Santa Clara, USA", mode: "On-Site Core", specs: "Expertise in SystemVerilog chip structures, synthesis workflows, and memory timing setups.", desc: "NVIDIA leads global AI computing matrix chip fabrication. Hardware teams work on die floor-planning, logic validation patterns, and signal synchronization across modern parallel processing processing architectures.", img: "https://images.unsplash.com/photo-1591453089816-0fbb971b454c?w=400" },
+            { name: "Qualcomm Wireless", url: "https://www.qualcomm.com", domain: "ECE", minCgpa: 8.9, ctc: "$145,000/Yr", hq: "San Diego, USA", mode: "Hybrid Model", specs: "Understanding of RF array parameters, modulation mechanics, and digital signal processors filtering.", desc: "Qualcomm designs wireless tracking chips and cellular modems powering consumer electronics. Roles focus on transceiver architecture validation, cellular baseband controllers, and antenna configurations.", img: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=400" },
+            { name: "Intel Corporation", url: "https://www.intel.com", domain: "ECE", minCgpa: 8.4, ctc: "$130,000/Yr", hq: "Santa Clara, USA", mode: "On-Site Office", specs: "Knowledge regarding silicon wafer processing steps, VLSI gate layout designs, and assembly logic validation.", desc: "Intel designs microprocessors that power the world's personal computers and cloud data centers. Engineers develop microcode layers, logic gates, and thermal distribution controls.", img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400" },
+            { name: "AMD Laboratories", url: "https://www.amd.com", domain: "ECE", minCgpa: 8.2, ctc: "$142,000/Yr", hq: "Santa Clara, USA", mode: "Hybrid Model", specs: "Experience using functional board design simulation engines and chip power consumption profiles.", desc: "AMD builds high-performance computing chip arrays and graphic accelerators. Roles involve designing high-speed interface boards, power stepdowns, and core configuration setups.", img: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=400" },
+            { name: "Texas Instruments", url: "https://www.ti.com", domain: "ECE", minCgpa: 7.8, ctc: "$120,000/Yr", hq: "Dallas, USA", mode: "On-Site Hub", specs: "Familiarity with analog signal conversion boards, embedded amplifiers, and oscilloscope monitoring setups.", desc: "Texas Instruments produces industrial analog chips and embedded processing nodes. Engineers work on signal amplification grids, voltage management circuits, and physical sensor systems calibration.", img: "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=400" },
+
+            // === EEE ===
+            { name: "General Electric (GE)", url: "https://www.ge.com", domain: "EEE", minCgpa: 9.1, ctc: "$135,000/Yr", hq: "Boston, USA", mode: "On-Site Office", specs: "Requires grid balance synchronization models, heavy transformer modeling, and switchgear design configurations.", desc: "GE produces heavy power generation turbines and energy automation equipment. Engineering centers on power plant generator metrics, substation relays, and industrial power distribution arrays.", img: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=400" },
+            { name: "Siemens Energy", url: "https://www.siemens-energy.com", domain: "EEE", minCgpa: 8.7, ctc: "€78,000/Yr", hq: "Munich, Germany", mode: "Hybrid Model", specs: "Familiarity with High-Voltage DC conversion loops, multi-phase inverters, and grid SCADA integration protocols.", desc: "Siemens Energy builds large-scale power transformation structures and grid equipment. Engineers focus on macro inverter logic, transmission grid stability models, and renewable integration setups.", img: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400" },
+
+            // === CIVIL ===
+            { name: "L&T Infrastructure", url: "https://www.larsentoubro.com", domain: "Civil", minCgpa: 9.0, ctc: "₹1,200,000 / Yr", hq: "Mumbai, India", mode: "On-Site Project", specs: "Expertise in deep reinforced concrete beam stress tolerances, shear stress equations, and layout engines calculation.", desc: "L&T handles complex transit networks and metropolitan rail infrastructure projects. Engineers design elevated track supports, load-bearing concrete foundations, and deep subterranean reinforcement structures.", img: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400" },
+            { name: "Bechtel Construction", url: "https://www.bechtel.com", domain: "Civil", minCgpa: 8.6, ctc: "$115,000/Yr", hq: "Reston, USA", mode: "On-Site Core", specs: "Experience in structural soil load profile balancing models, heavy steel truss joints, and large-scale mining infrastructure setups.", desc: "Bechtel manages heavy industrial construction, refining complexes, and transport networks globally. Engineering focus covers raw foundation stability, structural steel framing alignment, and site load management.", img: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=400" },
+
+            // === ARTS ===
+            { name: "Pixar Animation", url: "https://www.pixar.com", domain: "Arts", minCgpa: 9.2, ctc: "$145,000/Yr", hq: "Emeryville, USA", mode: "On-Site Studio", specs: "Expertise in anatomical drawing layout, keyframe interpolation tracking, and lighting vectors configurations.", desc: "Pixar produces celebrated feature-length 3D cinematic works. Visual artists develop character sculpts, balance scene asset framing, and align digital camera positioning layouts.", img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400" },
+            { name: "Electronic Arts (EA)", url: "https://www.ea.com", domain: "Arts", minCgpa: 8.3, ctc: "$105,000/Yr", hq: "Redwood City, USA", mode: "Hybrid Model", specs: "Requires complex texture tiling mechanics, high-to-low poly baking steps, and environment shaders design.", desc: "EA builds expansive virtual interactive fields for sports and adventure games. Art teams construct high-fidelity ambient maps, overlay surface lighting nodes, and scale interface dashboards.", img: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=400" }
+        ];
+
+        let selectedCompany = null;
+        let globalCachedResumeData = {};
+
+        // ================= BACKGROUND ENGINE SCRIPTING =================
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        const paperCanvas = document.getElementById('paperCanvas');
+        const paperCtx = paperCanvas.getContext('2d');
+
+        let waterfallParticles = [];
+        let documentPool = [];
+        let globalScrollY = 0;
+
+        function resizeSystemCanvases() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            
+            const pZone = document.querySelector('.hero-animation-zone');
+            if (pZone) {
+                paperCanvas.width = pZone.offsetWidth;
+                paperCanvas.height = pZone.offsetHeight;
+            }
+        }
+        window.addEventListener('resize', resizeSystemCanvases);
+
+        // --- MATRIX POOL GENERATOR FUNCTIONS ---
+        function initSystemEngines() {
+            resizeSystemCanvases();
+            waterfallParticles = [];
+            documentPool = [];
+
+            // Populate Background Waterfall Grid Points
+            const waterfallDensity = Math.floor(window.innerWidth / 12);
+            for (let i = 0; i < waterfallDensity; i++) {
+                waterfallParticles.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    length: Math.random() * 25 + 10,
+                    speed: Math.random() * 4 + 2,
+                    opacity: Math.random() * 0.3 + 0.05,
+                    width: Math.random() * 1.5 + 0.5
+                });
+            }
+
+            // Populate Floating Documents Array (Top Section Canvas)
+            for (let i = 0; i < 15; i++) {
+                documentPool.push({
+                    x: Math.random() * paperCanvas.width,
+                    y: Math.random() * paperCanvas.height,
+                    width: Math.random() * 25 + 25,
+                    height: Math.random() * 30 + 32,
+                    speed: Math.random() * 0.4 + 0.15,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotationSpeed: (Math.random() - 0.5) * 0.01,
+                    swayFreq: Math.random() * 0.02,
+                    swayAmp: Math.random() * 0.5 + 0.2,
+                    phase: Math.random() * 100
+                });
+            }
+        }
+
+        // --- CORE RUNTIME EMBEDDED RENDER RENDERING LOOPS ---
+        function runGlobalRenderLoop() {
+            // 1. RENDER RUNTIME CYBER WATERFALL DESIGN EFFECT (FIXED BASELINE CANVAS)
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            
+            // Dynamic scroll acceleration computations
+            let scrollFactor = 1 + (globalScrollY * 0.005);
+            if (scrollFactor > 4) scrollFactor = 4;
+
+            waterfallParticles.forEach(p => {
+                p.y += p.speed * scrollFactor;
+                if (p.y > bgCanvas.height) {
+                    p.y = -p.length;
+                    p.x = Math.random() * bgCanvas.width;
+                }
+
+                // Enhanced lighting highlights at random coordinates
+                let gradient = bgCtx.createLinearGradient(p.x, p.y, p.x, p.y + p.length);
+                gradient.addColorStop(0, 'rgba(56, 189, 248, 0.01)');
+                gradient.addColorStop(0.5, `rgba(56, 189, 248, ${p.opacity})`);
+                gradient.addColorStop(1, 'rgba(147, 197, 253, 0.01)');
+
+                bgCtx.beginPath();
+                bgCtx.moveTo(p.x, p.y);
+                bgCtx.lineTo(p.x, p.y + p.length);
+                bgCtx.strokeStyle = gradient;
+                bgCtx.lineWidth = p.width;
+                bgCtx.stroke();
+            });
+
+            // 2. RENDER TOP LEVEL APPLICATION SHEET ELEMENTS (HERO HEADER CANVASES)
+            if (documentPool.length > 0 && paperCanvas.height > 0) {
+                paperCtx.clearRect(0, 0, paperCanvas.width, paperCanvas.height);
+                
+                documentPool.forEach(doc => {
+                    // Upward floating physics responsive to scroll offsets
+                    doc.y -= doc.speed * (1 + (globalScrollY * 0.02));
+                    doc.rotation += doc.rotationSpeed;
+                    doc.x += Math.sin(doc.phase + doc.y * doc.swayFreq) * doc.swayAmp;
+
+                    // Bound checks to reset sheets to bottom of zone
+                    if (doc.y < -doc.height) {
+                        doc.y = paperCanvas.height + doc.height;
+                        doc.x = Math.random() * paperCanvas.width;
+                    }
+
+                    paperCtx.save();
+                    paperCtx.translate(doc.x, doc.y);
+                    paperCtx.rotate(doc.rotation);
+
+                    // Render Paper Boundaries
+                    paperCtx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+                    paperCtx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
+                    paperCtx.lineWidth = 1;
+                    paperCtx.beginPath();
+                    paperCtx.roundRect(-doc.width/2, -doc.height/2, doc.width, doc.height, 3);
+                    paperCtx.fill();
+                    paperCtx.stroke();
+
+                    // Draw internal faux text layout strings inside sheets
+                    paperCtx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+                    paperCtx.fillRect(-doc.width/2 + 4, -doc.height/2 + 6, doc.width - 8, 3); // Header box
+                    
+                    paperCtx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+                    for(let lineY = -doc.height/2 + 13; lineY < doc.height/2 - 5; lineY += 5) {
+                        let lineW = (doc.width - 8) * (0.5 + Math.random() * 0.5);
+                        paperCtx.fillRect(-doc.width/2 + 4, lineY, lineW, 2);
+                    }
+                    paperCtx.restore();
+                });
+            }
+
+            requestAnimationFrame(runGlobalRenderLoop);
+        }
+
+        window.addEventListener('scroll', () => {
+            globalScrollY = window.scrollY;
+        });
+
+        // Initialize script architecture hooks
+        setTimeout(() => {
+            initSystemEngines();
+            runGlobalRenderLoop();
+            buildOrbitMarqueeTrack();
+        }, 50);
+
+
+        // ================= POINTER FLUID MATRIX ACTION CONTROL =================
+        const cursorDot = document.getElementById('customCursor');
+        const cursorRing = document.getElementById('customCursorFollower');
+        let mX = -100, mY = -100;
+        let rX = -100, rY = -100;
+
+        window.addEventListener('mousemove', (e) => {
+            mX = e.clientX;
+            mY = e.clientY;
+            cursorDot.style.left = mX + 'px';
+            cursorDot.style.top = mY + 'px';
+        });
+
+        function animateMouseFollower() {
+            rX += (mX - rX) * 0.18;
+            rY += (mY - rY) * 0.18;
+            cursorRing.style.left = rX + 'px';
+            cursorRing.style.top = rY + 'px';
+            requestAnimationFrame(animateMouseFollower);
+        }
+        animateMouseFollower();
+
+        window.addEventListener('mousedown', () => {
+            cursorRing.style.width = '18px';
+            cursorRing.style.height = '18px';
+            cursorDot.style.backgroundColor = '#60a5fa';
+        });
+        window.addEventListener('mouseup', () => {
+            cursorRing.style.width = '30px';
+            cursorRing.style.height = '30px';
+            cursorDot.style.backgroundColor = 'var(--accent-color)';
+        });
+
+
+        // ================= MARQUEE TRACK LOGO NODE ASSEMBLY =================
+        function buildOrbitMarqueeTrack() {
+            const track = document.getElementById('brandOrbitTrack');
+            // Select subset of core global entities to feature inside the marquee track
+            const featuredNodes = [
+                { name: "GOOGLE", img: "https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?w=100" },
+                { name: "MICROSOFT", img: "https://images.unsplash.com/photo-1625014618427-fbc980b974f5?w=100" },
+                { name: "APPLE", img: "https://images.unsplash.com/photo-1563206767-5b18f218e8de?w=100" },
+                { name: "AMAZON", img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=100" },
+                { name: "NETFLIX", img: "https://images.unsplash.com/photo-1574375927938-d5a98e8edd86?w=100" },
+                { name: "NVIDIA", img: "https://images.unsplash.com/photo-1591453089816-0fbb971b454c?w=100" },
+                { name: "ADOBE", img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100" }
+            ];
+
+            // Duplicate array twice to produce infinite seamless scrolling cycle outputs
+            const twinList = [...featuredNodes, ...featuredNodes, ...featuredNodes];
+            
+            twinList.forEach(node => {
+                const element = document.createElement('div');
+                element.className = "orbit-badge";
+                element.innerHTML = `
+                    <img src="${node.img}" alt="${node.name}" class="orbit-badge-icon">
+                    <span class="orbit-badge-text">${node.name}</span>
+                `;
+                
+                // Track mouse telemetry on individual badge nodes
+                element.addEventListener('mouseenter', () => {
+                    cursorRing.style.borderColor = 'var(--accent-color)';
+                    cursorRing.style.transform = 'translate(-50%, -50%) scale(1.4)';
+                });
+                element.addEventListener('mouseleave', () => {
+                    cursorRing.style.borderColor = 'var(--accent-color)';
+                    cursorRing.style.transform = 'translate(-50%, -50%) scale(1)';
+                });
+                
+                // Map shortcut to instantly parse filter query matching selection
+                element.addEventListener('click', () => {
+                    const targetDbItem = globalCorporateDatabase.find(c => c.name.toLowerCase().includes(node.name.toLowerCase()));
+                    if (targetDbItem) viewCompanyDetails(targetDbItem);
+                });
+
+                track.appendChild(element);
+            });
+        }
+
+
+        // ================= INTERFACE PIPELINE LOGIC CONTROLLERS =================
+        function loadShowcaseGrid() {
+            const grid = document.getElementById('featuredShowcaseGrid');
+            globalCorporateDatabase.slice(0, 10).forEach((comp) => {
+                const card = document.createElement('div');
+                card.className = "showcase-card";
+                card.innerHTML = `
+                    <img src="${comp.img}" alt="${comp.name}" class="card-banner">
+                    <div class="card-content">
+                        <span class="card-badge">Global Hub Node</span>
+                        <h4>${comp.name}</h4>
+                        <div style="font-size:0.8rem; color:var(--accent-color); margin-bottom:8px; font-weight:700;">${comp.domain} (Benchmark: ${comp.minCgpa.toFixed(1)})</div>
+                        <p>${comp.desc.substring(0, 100)}...</p>
+                    </div>
+                `;
+                card.addEventListener('mouseenter', () => {
+                    cursorRing.style.borderColor = '#60a5fa';
+                    cursorRing.style.transform = 'translate(-50%, -50%) scale(1.3)';
+                });
+                card.addEventListener('mouseleave', () => {
+                    cursorRing.style.borderColor = 'var(--accent-color)';
+                    cursorRing.style.transform = 'translate(-50%, -50%) scale(1)';
+                });
+                card.addEventListener('click', () => { viewCompanyDetails(comp); });
+                grid.appendChild(card);
+            });
+        }
+        loadShowcaseGrid();
+
+        function filterCompanies() {
+            const inputVal = document.getElementById('cgpaInput').value;
+            const domain = document.getElementById('domainInput').value;
+            const heading = document.getElementById('tierHeading');
+            const listContainer = document.getElementById('companiesList');
+            
+            listContainer.innerHTML = "";
+            if (!inputVal || !domain) {
+                heading.innerText = "Provide exact CGPA parameters and stream designations to find matches";
+                return;
+            }
+
+            const cgpa = parseFloat(inputVal);
+            if (cgpa < 6.0) {
+                heading.innerText = "Threshold Metric Restrained";
+                listContainer.innerHTML = `<p style="padding:15px; color:var(--text-muted); grid-column:1/-1;">Corporate benchmarks require an academic standing threshold index of 6.0 CGPA or greater to initialize recruitment processes.</p>`;
+                return;
+            }
+
+            const matches = globalCorporateDatabase.filter(comp => comp.domain === domain && cgpa >= comp.minCgpa);
+            heading.innerText = `Eligible Placements Discovered (${matches.length} Targets Verified)`;
+
+            if(matches.length === 0) {
+                listContainer.innerHTML = `<p style="padding:15px; color:var(--text-muted); grid-column:1/-1;">No listings match this cutoff metric threshold.</p>`;
+                return;
+            }
+
+            matches.forEach(comp => {
+                const item = document.createElement('div');
+                item.className = "company-item";
+                item.innerHTML = `
+                    <div class="company-item-header">
+                        <div>
+                            <strong style="font-size:1.2rem; color:var(--text-color);">${comp.name}</strong>
+                            <div style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">HQ Node: ${comp.hq} | Est: ${comp.ctc}</div>
+                        </div>
+                        <span class="badge-cgpa">Min: ${comp.minCgpa.toFixed(1)}</span>
+                    </div>
+                    <span class="badge-apply">View Details</span>
+                `;
+                item.addEventListener('mouseenter', () => {
+                    document.getElementById('sidebarImg').src = comp.img;
+                    document.getElementById('sidebarName').innerText = comp.name;
+                    document.getElementById('sidebarDesc').innerText = comp.desc;
+                    cursorRing.style.transform = 'translate(-50%, -50%) scale(1.15)';
+                });
+                item.addEventListener('mouseleave', () => {
+                    cursorRing.style.transform = 'translate(-50%, -50%) scale(1)';
+                });
+                item.addEventListener('click', () => { viewCompanyDetails(comp); });
+                listContainer.appendChild(item);
+            });
+        }
+
+        function hideAllPages() {
+            document.getElementById('frontPage').classList.add('hidden');
+            document.getElementById('detailsPage').classList.add('hidden');
+            document.getElementById('formPage').classList.add('hidden');
+            document.getElementById('resumeResourcePage').classList.add('hidden');
+            document.getElementById('resumeOutputPage').classList.add('hidden');
+        }
+
+        function navigateToDashboard() {
+            hideAllPages();
+            document.getElementById('frontPage').classList.remove('hidden');
+            initSystemEngines(); // Recalibrate boundaries on visual reset
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function viewCompanyDetails(company) {
+            selectedCompany = company;
+            hideAllPages();
+            document.getElementById('detailsPage').classList.remove('hidden');
+            
+            document.getElementById('detailsLogo').src = company.img;
+            document.getElementById('detailsTitle').innerText = company.name;
+            document.getElementById('detailsDomain').innerText = `Specialization Category: ${company.domain}`;
+            
+            document.getElementById('metaCTC').innerText = company.ctc;
+            document.getElementById('metaHQ').innerText = company.hq;
+            document.getElementById('metaMode').innerText = company.mode;
+            document.getElementById('metaCutoff').innerText = `${company.minCgpa.toFixed(1)} CGPA`;
+            
+            document.getElementById('detailsLongDesc').innerText = company.desc;
+            document.getElementById('detailsSpecs').innerText = company.specs;
+            document.getElementById('detailsWebLink').href = company.url;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateToForm() {
+            hideAllPages();
+            document.getElementById('formPage').classList.remove('hidden');
+            const primaryCgpa = parseFloat(document.getElementById('cgpaInput').value);
+            document.getElementById('formCgpa').value = !isNaN(primaryCgpa) ? primaryCgpa.toFixed(1) : "7.5";
+            document.getElementById('formDomain').value = selectedCompany.domain;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateFromFormBackToDetails() {
+            if(selectedCompany) viewCompanyDetails(selectedCompany);
+            else navigateToDashboard();
+        }
+
+        function navigateToResumeResources() {
+            hideAllPages();
+            document.getElementById('resumeResourcePage').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateFromOutputBackToResources() {
+            hideAllPages();
+            document.getElementById('resumeResourcePage').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleResumeCompilation(e) {
+            e.preventDefault();
+            globalCachedResumeData = {
+                name: document.getElementById('resName').value,
+                title: document.getElementById('resTitle').value,
+                email: document.getElementById('resEmail').value,
+                phone: document.getElementById('resPhone').value,
+                edu: document.getElementById('resEdu').value,
+                skills: document.getElementById('resSkills').value,
+                exp: document.getElementById('resExp').value,
+                hobbies: document.getElementById('resHobbies').value,
+                languages: document.getElementById('resLanguages').value
+            };
+
+            document.getElementById('viewResName').innerText = globalCachedResumeData.name.toUpperCase();
+            document.getElementById('viewResTitle').innerText = globalCachedResumeData.title.toUpperCase();
+            document.getElementById('viewResContact').innerText = `${globalCachedResumeData.email} | ${globalCachedResumeData.phone}`;
+            document.getElementById('viewResEdu').innerText = globalCachedResumeData.edu;
+            document.getElementById('viewResSkills').innerText = globalCachedResumeData.skills;
+            document.getElementById('viewResExp').innerText = globalCachedResumeData.exp;
+            document.getElementById('viewResHobbies').innerText = globalCachedResumeData.hobbies;
+            document.getElementById('viewResLanguages').innerText = globalCachedResumeData.languages;
+
+            hideAllPages();
+            document.getElementById('resumeOutputPage').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function dispatchEmailBackup() {
+            if (!globalCachedResumeData.email) return;
+            const subjectLine = encodeURIComponent(`MY JOB Portal - Dossier Form File Build for ${globalCachedResumeData.name}`);
+            const textBody = `SUMMARY PROJECTION\n=================\n\n` +
+                             `NAME: ${globalCachedResumeData.name.toUpperCase()}\n` +
+                             `TARGET INTENT: ${globalCachedResumeData.title}\n` +
+                             `CHANNELS: ${globalCachedResumeData.email} | ${globalCachedResumeData.phone}\n\n` +
+                             `EDUCATION RECORD:\n${globalCachedResumeData.edu}\n\n` +
+                             `TECH SKILLS ASSEMBLY:\n${globalCachedResumeData.skills}\n\n` +
+                             `MILESTONES & HISTORY:\n${globalCachedResumeData.exp}\n\n` +
+                             `INTEREST METRICS:\n${globalCachedResumeData.hobbies}\n\n` +
+                             `LANGUAGES LOG:\n${globalCachedResumeData.languages}`;
+
+            window.location.href = `mailto:${globalCachedResumeData.email}?subject=${subjectLine}&body=${encodeURIComponent(textBody)}`;
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            document.getElementById('successModal').classList.remove('hidden');
+        }
+
+        function resetToFrontPage() {
+            document.getElementById('successModal').classList.add('hidden');
+            document.getElementById('jobApplicationForm').reset();
+            navigateToDashboard();
+        }
+    </script>
+</body>
+</html>
